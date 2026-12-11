@@ -806,6 +806,7 @@ export default function App() {
   };
 
   const handleStartGame = () => {
+    setGameMode('command');
     triggerSpeech('Chào bạn nhỏ! Cùng Kiến Sáng dọn sạch lớp học nhé!', 'welcome');
     setHasStartedGame(true);
     if (binsReadyRef.current && activeItemsRef.current.length === 0) {

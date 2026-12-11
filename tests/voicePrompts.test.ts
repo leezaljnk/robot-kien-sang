@@ -115,6 +115,13 @@ test('home readiness and start use their respective welcome recordings', () => {
   assert(startHandler.indexOf('triggerSpeech(') < startHandler.indexOf('setHasStartedGame(true)'));
 });
 
+test('starting the game selects the command mode by default', () => {
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  assert.match(app, /useState<GameMode>\('command'\)/);
+  const startHandler = app.slice(app.indexOf('const handleStartGame'), app.indexOf('// Check victory condition'));
+  assert.match(startHandler, /setGameMode\('command'\)/);
+});
+
 test('sorting questions are spoken at round start; choosing and connecting use no extra voice clips', () => {
   const source = readFileSync(new URL('../src/components/ReuseSortingGame.tsx', import.meta.url), 'utf8');
   const audio = readFileSync(new URL('../src/utils/audio.ts', import.meta.url), 'utf8');
