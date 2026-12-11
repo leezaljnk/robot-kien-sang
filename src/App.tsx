@@ -95,11 +95,13 @@ type GameScene = 'classroom' | 'yard';
 export default function App() {
   const [assetError, setAssetError] = useState('');
   const [score, setScore] = useState(0);
-  const [gameMode, setGameMode] = useState<GameMode>('drag');
+  const [gameMode, setGameMode] = useState<GameMode>('command');
   const [activeItems, setActiveItems] = useState<ActiveTrashItem[]>([]);
   const activeItemsRef = useRef(activeItems);
   activeItemsRef.current = activeItems;
   const [selectedTrashId, setSelectedTrashId] = useState<string | null>(null);
+  const selectedTrashIdRef = useRef(selectedTrashId);
+  selectedTrashIdRef.current = selectedTrashId;
   const [scene, setScene] = useState<GameScene>('classroom');
   const [isGardenOpen, setIsGardenOpen] = useState(false);
   const [isSortingGameOpen, setIsSortingGameOpen] = useState(false);
@@ -377,7 +379,7 @@ export default function App() {
       } catch (err) {
         if (!cancelled) {
           console.error('Không tải được ảnh trang phục Kiến Sáng:', mascotUrl, err);
-          setAssetError('Ảnh Kiến Sáng không tải được. Hãy kiểm tra tài nguyên và tải lại trang.');
+          setAssetError('Ảnh Kiến Sáng không tải được. Hãy kiểm tra kết nối rồi tải lại trang.');
         }
       }
     };
@@ -656,7 +658,11 @@ export default function App() {
         const currentItems = activeItemsRef.current;
         const item = currentItems.find(current => current.instanceId === instanceId);
         if (!item) return;
-        if (item.isDragging || draggingItemRef.current?.id === instanceId) {
+        if (
+          item.isDragging ||
+          draggingItemRef.current?.id === instanceId ||
+          selectedTrashIdRef.current === instanceId
+        ) {
           reschedule();
           return;
         }
@@ -1396,9 +1402,15 @@ export default function App() {
   // ==========================================
   // OPTION 2: NHỜ BẠN KIẾN SÁNG NHẶT VÀ THẢ
   // ==========================================
-  // Click on trash item: shines / enlarges to indicate selected
+  // Selecting trash sends Kiến Sáng to pick it up immediately.
   const handleClickTrashCommand = (item: ActiveTrashItem) => {
-    if (gameMode !== 'command' || kienMood === 'walking' || kienMood === 'carrying') {
+    if (
+      gameMode !== 'command' ||
+      isMoving ||
+      pickupInProgressRef.current ||
+      kienMood === 'walking' ||
+      kienMood === 'carrying'
+    ) {
       return;
     }
 
@@ -1406,74 +1418,72 @@ export default function App() {
     setSelectedTrashId(item.instanceId);
 
     const def = getItemDef(item.defId);
-    triggerSpeech(`Bé đã chọn "${def?.nameVi || 'món rác'}"! Hãy bấm vào thùng rác muốn bỏ nhé!`, def ? `selected_${def.id}` : 'selected_unknown');
+
+    animateKienTo(
+      item.xPercent,
+      Math.min(98, item.yPercent + 4),
+      'walking',
+      () => {
+        playPickSfx();
+        beginPickup(item.instanceId, () => {
+          setKienMood('carrying');
+          triggerSpeech(
+            `Kiến Sáng đã nhặt "${def?.nameVi || 'món rác'}"! Hãy đưa tới thùng rác thích hợp nhé!`,
+            def ? `picked_${def.id}` : 'picked_unknown'
+          );
+        });
+      }
+    );
   };
 
-  // Click on a bin to command Kiến Sáng to pick and drop trash
+  // Click a bin after pickup to command Kiến Sáng to carry and sort the trash.
   const handleCommandBinClick = (chosenCategory: TrashCategory) => {
     if (pickupInProgressRef.current) return;
-    if (!selectedTrashId || isMoving || kienMood === 'walking' || kienMood === 'carrying') {
+    if (!carriedItemInstanceId) {
       if (!selectedTrashId) {
         triggerSpeech('Bé hãy bấm chọn một món rác trên sàn trước nhé!', 'select_trash');
       }
       return;
     }
+    if (isMoving || kienMood === 'walking') return;
 
-    const item = activeItems.find((it) => it.instanceId === selectedTrashId);
+    const item = activeItems.find((it) => it.instanceId === carriedItemInstanceId);
     if (!item) return;
 
-    // Khoảng cách tới món rác
-    const targetItemY = Math.min(98, item.yPercent + 4);
+    const area = playAreaRef.current;
+    const bin = chosenCategory === 'organic' ? leftBinRef.current : rightBinRef.current;
+    const binImage = bin?.querySelector('img');
+    const robot = area?.querySelector('[data-robot-sprite]');
+    if (!area || !binImage || !robot) {
+      console.error('Không thể xác định vị trí thùng rác hoặc nhân vật.');
+      triggerSpeech('Chưa xác định được vị trí thùng rác, bạn hãy chọn lại nhé!', 'bin_unavailable');
+      setIsMoving(false);
+      setKienMood('idle');
+      setCarriedItemInstanceId(null);
+      setSelectedTrashId(null);
+      setActiveItems(prev => prev.map(it => it.instanceId === item.instanceId
+        ? { ...it, isDragging: false } : it));
+      return;
+    }
 
-    // Phase 1: Kiến Sáng bước đi mượt mà tới vị trí món rác (hoạt họa 12 frame chân nhịp nhàng)
+    const target = getBinApproachTarget(
+      area.getBoundingClientRect(),
+      binImage.getBoundingClientRect(),
+      robot.getBoundingClientRect().width,
+      chosenCategory === 'organic'
+    );
+
     animateKienTo(
-      item.xPercent,
-      targetItemY,
-      'walking',
+      target.x,
+      target.y,
+      'carrying',
       () => {
-        // Phase 2: Cúi người nhặt rác lên (Pick up action)
-        playPickSfx();
-        beginPickup(item.instanceId, () => {
-          // Phase 3: Kiến Sáng ôm rác đi mượt mà tới thùng rác đã chọn (Carry & Walk)
-          const area = playAreaRef.current;
-          const bin = chosenCategory === 'organic' ? leftBinRef.current : rightBinRef.current;
-          const binImage = bin?.querySelector('img');
-          const robot = area?.querySelector('[data-robot-sprite]');
-          if (!area || !binImage || !robot) {
-            console.error('Không thể xác định vị trí thùng rác hoặc nhân vật.');
-            triggerSpeech('Chưa xác định được vị trí thùng rác, bạn hãy chọn lại nhé!', 'bin_unavailable');
-            setIsMoving(false);
-            setKienMood('idle');
-            setCarriedItemInstanceId(null);
-            setActiveItems(prev => prev.map(it => it.instanceId === item.instanceId
-              ? { ...it, isDragging: false } : it));
-            return;
-          }
-          const target = getBinApproachTarget(
-            area.getBoundingClientRect(),
-            binImage.getBoundingClientRect(),
-            robot.getBoundingClientRect().width,
-            chosenCategory === 'organic'
-          );
-          const targetBinX = target.x;
-          const targetBinY = target.y;
+        setKienMood('dropping');
+        playDropSfx();
 
-          animateKienTo(
-            targetBinX,
-            targetBinY,
-            'carrying',
-            () => {
-              // Phase 4: Bỏ vào thùng rác (động tác thả rác k-6, k-7, k-8)
-              setKienMood('dropping');
-              playDropSfx();
-
-              setTimeout(() => {
-                // Phase 5: Chấm điểm và hiển thị biểu cảm
-                processTrashSorting(item.instanceId, chosenCategory);
-              }, 450);
-            }
-          );
-        });
+        setTimeout(() => {
+          processTrashSorting(item.instanceId, chosenCategory);
+        }, 450);
       }
     );
   };
@@ -1493,7 +1503,7 @@ export default function App() {
     if (mode === 'drag') {
       triggerSpeech('Chế độ: Bé chạm và kéo rác vào thùng, hoặc nhấn giữ chuột để kéo nhé!', 'mode_drag');
     } else {
-      triggerSpeech('Chế độ: Bé chạm chọn rác rồi chạm thùng để tớ chạy lại nhặt nhé!', 'mode_command');
+      triggerSpeech('Chạm chọn rác, Kiến Sáng sẽ tự đi nhặt. Sau đó bé chọn thùng phù hợp nhé!', 'mode_command');
     }
   };
 
@@ -1604,7 +1614,7 @@ export default function App() {
         totalCostumesCount={MASCOT_COSTUMES.length}
       />}
       {assetError && <div role="alert" className="bg-red-50 text-red-800 text-xs p-2 z-50">
-        {assetError}
+        Có lỗi khi tải tài nguyên; đang giữ ảnh hiện có. {assetError}
       </div>}
 
       {/* KHUNG CẢNH LỚP HỌC CHÍNH */}

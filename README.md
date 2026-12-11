@@ -25,7 +25,7 @@ Kịch bản thuyết trình theo mẫu cuộc thi, gồm phần giới thiệu 
 - Thu âm giọng nói cho phản hồi đúng, sai và chiến thắng.
 - Lưu các tùy chỉnh trong trình duyệt và nạp ảnh đã lưu trong project khi chạy bản build.
 - Khi mở trang, hiển thị màn chào tông xanh công nghệ với banner FPT Schools “Deep Learning with Love” từ `public/background-2.png`, giữ trọn ảnh và tách riêng phần giới thiệu/nút chơi để dễ đọc trên điện thoại. Ảnh được tối ưu thành `src/assets/welcome-background.webp` và nhúng sẵn để dùng được cả trong bản HTML offline; khi thay ảnh gốc cần tạo lại bản WebP (rộng 1600 px, chất lượng 86). Phát âm thanh vui khi tài nguyên sẵn sàng và chỉ bật nút bắt đầu sau khi trò chơi tải xong.
-- Chế độ “Nhờ Kiến Sáng” di chuyển theo quãng đường thực tế (trung bình 200 px/giây, ít nhất 0,6 giây mỗi chặng), áp dụng cả khi đi nhặt, mang rác và quay về.
+- Chế độ “Nhờ Kiến Sáng”: chọn một món rác để robot tự đi nhặt, sau đó chọn thùng phù hợp để robot mang rác tới. Robot di chuyển theo quãng đường thực tế (trung bình 200 px/giây, ít nhất 0,6 giây mỗi chặng).
 - Xuất trò chơi sang dự án Scratch (`.sb3`) và tải bản HTML độc lập để chơi offline.
 
 ## Hiệu năng trên GitHub Pages
@@ -34,8 +34,8 @@ Kịch bản thuyết trình theo mẫu cuộc thi, gồm phần giới thiệu 
 - Bản production đọc thẳng manifest tĩnh, không gọi thử API của máy chủ dev trên GitHub Pages.
 - Chỉ nạp trước nhóm hoạt ảnh đang dùng và các dáng nhặt rác, tối đa 3 ảnh đồng thời; không tải toàn bộ trang phục ngay khi mở trang.
 - Vị trí từng khung hình chỉ cập nhật nhân vật thay vì render lại toàn bộ màn chơi. Giữ phím di chuyển theo thời gian thực, không phụ thuộc màn hình 30/60/144 Hz; dùng `transform` thay vì thay đổi `left/top` mỗi frame.
-- Ảnh và âm thanh mặc định được đóng gói vào manifest tĩnh khi build; tùy chỉnh tải lên trong game chỉ lưu trên trình duyệt hiện tại. Sau khi triển khai lại, dùng F5 để nhận manifest mới.
-- Ping Google chỉ đo độ trễ tới Google, không đo tốc độ tải tài nguyên từ GitHub Pages hay tốc độ render của trình duyệt.
+- Ảnh và giọng nói dùng trong bản build được đóng gói cùng project, không tải từ dịch vụ bên ngoài.
+- Sau khi triển khai lại, dùng F5 để nhận manifest mới. Ping Google chỉ đo độ trễ tới Google, không đo tốc độ render của trình duyệt.
 
 Kiểm tra chuyển động: `node --import tsx --test tests/movement.test.ts tests/commandMovement.test.ts tests/mascotPosition.test.ts tests/mascotFrames.test.ts`.
 
@@ -54,23 +54,23 @@ Phát âm chỉ sử dụng giọng tiếng Anh **cục bộ** của thiết b�
 
 Các màn camera cần **HTTPS hoặc localhost** và quyền truy cập camera; không xuất hiện trong bản HTML mở bằng `file:`. Hình ảnh camera và điểm mốc nhận diện chỉ được xử lý trên thiết bị, không lưu hoặc tải lên máy chủ. MediaPipe, WASM và model được phục vụ từ dự án; model tay chỉ tải khi bấm bắt đầu. Model Hand Landmarker float16 phiên bản 1 tại `public/models/hand_landmarker.task` lấy từ [kho model MediaPipe chính thức](https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task). Kiểm thử luật bàn tay: `node --import tsx --test tests/handPickup.test.ts`.
 
-Không cần API key hoặc dịch vụ backend. Ảnh, giọng thu và các tùy chỉnh tải lên trong game được lưu trong trình duyệt hiện tại. Dùng chức năng xuất/nhập JSON hoặc xuất HTML offline để mang tùy chỉnh sang thiết bị khác. Muốn thay tài nguyên mặc định cho mọi người chơi, thêm file vào `public/` trong project rồi build và deploy lại.
+## Build và triển khai
 
-## GitHub Pages
+Ứng dụng chỉ dùng tài nguyên trong project và tùy chỉnh lưu cục bộ trên trình duyệt; không cần API key hay dịch vụ lưu trữ bên ngoài. Chạy `npm run dev` để phát triển hoặc `npm run build` để tạo bản triển khai trong `dist/`. Workflow [Deploy GitHub Pages](.github/workflows/deploy-pages.yml) tự kiểm tra TypeScript, build và publish `dist/` khi push lên `main`.
 
-Workflow [`.github/workflows/deploy-pages.yml`](.github/workflows/deploy-pages.yml) tự cài dependencies, kiểm tra TypeScript, build và publish toàn bộ `dist/` khi push lên `main`. Bật **Settings → Pages → Build and deployment → GitHub Actions** trong repository. Không cần biến môi trường hay backend; trang chơi dùng tài nguyên tĩnh được đóng gói cùng project.
+Tùy chỉnh tải lên trong game được lưu trong IndexedDB/localStorage của trình duyệt hiện tại, không tự chia sẻ với người khác. Dùng chức năng nhập/xuất JSON hoặc xuất HTML offline để mang tùy chỉnh sang máy khác. Ảnh, âm thanh mặc định muốn phát hành cùng game cần đặt trong `public/` rồi build và deploy lại.
 
-Nếu build thủ công, chạy `npm run build` rồi publish toàn bộ nội dung `dist/` lên GitHub Pages. Các đường dẫn tương đối hỗ trợ triển khai dưới đường dẫn repository, ví dụ `https://TEN_GITHUB.github.io/robot-kien-sang/`. Khi đổi mã nguồn hoặc tài nguyên mặc định trong `public/`, cần build và deploy lại.
+Khi chạy qua máy chủ phát triển, các công cụ tải ảnh cũng có thể ghi vào `public/images/`; hãy lưu các tệp này trong project và build lại để đưa vào bản phát hành.
 
 ## Giọng thu âm cho toàn bộ lời hướng dẫn
 
 Game hỗ trợ **98 ID giọng nói cho cả 4 màn**: lớp học, sân trường, khu vườn và thử tài phân loại. Mọi lệnh gọi `triggerSpeech(text, voiceId)` truyền ID tường minh, kể cả câu động và nghe lại. Xem [toàn bộ ID, tên file và lời thoại cần thu](docs/voice-prompts.md). Không bắt buộc đủ bộ: thiếu file hoặc phát lỗi sẽ đọc văn bản bằng giọng trình duyệt. Hiệu ứng nhặt/thả, đúng/sai và nhạc chiến thắng vẫn được tạo bằng Web Audio, không phải các file này.
 
-### Đặt file hoặc upload
+### Đặt file hoặc thu âm
 
-- **Trong project:** copy MP3 vào `public/voice/`, giữ đúng tên chữ thường dưới đây, commit/push để build và deploy lại. Manifest build, dev server và bản HTML offline được tạo lại đều nhận các MP3 này.
-- **Thu trực tiếp trong game:** phòng thu có đủ 98 câu. Bản thu được lưu trong trình duyệt; dùng xuất/nhập JSON hoặc HTML offline để mang sang thiết bị khác.
-- Xuất Scratch vẫn chỉ dùng ba giọng đúng/sai/chiến thắng như trước; các câu hướng dẫn mở rộng dành cho game web.
+- **Trong project:** copy MP3 vào `public/voice/`, giữ đúng tên chữ thường dưới đây, rồi build và deploy lại. Manifest build, dev server và bản HTML offline được tạo lại đều nhận các MP3 này.
+- **Thu trực tiếp trong game:** phòng thu có đủ 98 câu. Bản thu được lưu trong trình duyệt hiện tại; dùng xuất/nhập JSON hoặc HTML offline để chuyển sang trình duyệt khác.
+- Nhập/xuất tùy chỉnh JSON và xuất HTML giữ toàn bộ các giọng này. Xuất Scratch vẫn chỉ dùng ba giọng đúng/sai/chiến thắng như trước; các câu hướng dẫn mở rộng dành cho game web.
 
 ### Danh sách bản thu cho cả 4 màn
 
@@ -193,7 +193,7 @@ Khi chạy ứng dụng bằng máy chủ phát triển, ảnh tải lên đư�
 - Trang phục robot: `public/images/costumes/`, đặt tên theo ID như `tim_rac_01.png`, `cam_banh_mi_01.png`, `vui_01.png`.
 - Ảnh món rác: `public/images/trash/`, đặt tên theo ID vật phẩm như `vo_hop_sua.png`.
 
-Bộ tìm rác cần đủ `tim_rac_01` đến `tim_rac_12` để hiển thị hoạt ảnh riêng đủ 12 bước. Nếu chưa có ảnh tìm rác nào, khi di chuyển game dùng hoạt ảnh SVG mặc định thay vì giữ một ảnh cảm xúc đứng yên. Có thể bổ sung bộ ảnh vào project rồi build lại, hoặc tải bộ ảnh qua giao diện trong game.
+Bộ tìm rác cần đủ `tim_rac_01` đến `tim_rac_12` để hiển thị hoạt ảnh riêng đủ 12 bước. Nếu chưa có ảnh tìm rác nào, khi di chuyển game dùng hoạt ảnh SVG mặc định thay vì giữ một ảnh cảm xúc đứng yên. Có thể bổ sung bộ ảnh vào project rồi build lại.
 
 Ba ảnh `tim_rac_13.png`, `tim_rac_14.png`, `tim_rac_15.png` dùng riêng cho động tác cúi nhặt, không thuộc chu kỳ đi bộ. Khi nhặt rác bằng phím/nút điều khiển hoặc nhờ Kiến Sáng tự đi nhặt, nhân vật lần lượt hiện ảnh 13 → 14 → 15 trong giai đoạn nhặt rồi chuyển sang bộ cầm rác. Biểu cảm vui dùng `vui_01.png` đến `vui_04.png`, biểu cảm buồn dùng `buon_01.png` đến `buon_04.png`. Xưởng Trang Phục có tab **Cúi nhặt**, tab biểu cảm 8 ảnh và chế độ xem thử cho từng nhóm.
 

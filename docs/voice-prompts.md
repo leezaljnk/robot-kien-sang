@@ -1,17 +1,17 @@
 # Danh sách ID và lời thoại cho các màn chơi
 
-Có **94 ID bản thu**, gồm 45 câu đầy đủ và 49 đoạn. Nguồn chuẩn: [voicePrompts.ts](../src/data/voicePrompts.ts).
+Có **95 ID bản thu**, gồm 46 câu đầy đủ và 49 đoạn. Nguồn chuẩn: [voicePrompts.ts](../src/data/voicePrompts.ts).
 Tạo lại danh sách bằng `node --import tsx scripts/generate_voice_catalog.ts`.
 
 - Mỗi lệnh gọi `triggerSpeech(text, voiceId)` truyền ID tường minh; không dò ID theo nội dung khi phát hoặc nghe lại.
-- Đặt bản thu tại `public/voice/<ID>.mp3`; phòng thu trong game, JSON và HTML offline dùng chung danh mục này.
+- Đặt bản thu tại `public/voice/<ID>.mp3`. Phòng thu, JSON và HTML offline dùng chung danh mục này.
 - Thiếu bản thu hoặc phát lỗi: dùng giọng đọc trình duyệt. Trình duyệt vẫn có thể chặn autoplay khi chưa có tương tác.
 - Phải thu lại `victory.mp3` theo mốc **20 sao** và các câu đã đổi nội dung (đặc biệt `batch_complete.mp3`, `approach_bin.mp3`, `approach_trash.mp3`); file cũ không tự đổi tiếng nói.
 - Ba câu khen đúng dùng ba ID riêng để bản thu khớp văn bản; không dùng chung `correct.mp3` cho câu khác nữa.
 - Khu vườn đọc kết quả cố định bằng `garden_victory`; số điểm biến thiên vẫn hiển thị riêng trên màn hình, không nằm trong bản thu.
 - Thu lại `hand_pickup_victory.mp3` nếu đã có bản cũ: câu mới nói "tất cả món rác" để phù hợp với số món tùy nhập.
 - Thử tài phân loại đọc câu hỏi ghép ba đoạn “Từ → tên món → bé có thể tạo ra gì?” khi bắt đầu mỗi lượt. Chọn món hoặc nối ý tưởng không phát câu thoại; nối ý tưởng phát hiệu ứng “ting ting”. Các phản hồi khác và lời chúc hoàn thành vẫn dùng ID riêng.
-- Với câu hỏi ghép của Thử tài phân loại, đoạn giữa dùng file `public/voice/sorting_question_<wasteId>.mp3`; ghép lần lượt với `voice_piece_sorting_question_prefix.mp3` và `voice_piece_sorting_question_suffix.mp3`.
+- Với câu hỏi ghép của Thử tài phân loại, đoạn giữa dùng file `public/voice/sorting_question_<wasteId>.mp3`; ghép lần lượt với `voice_piece_sorting_question_prefix.mp3` và `voice_piece_sorting_question_suffix.mp3`. Bản thu tùy chỉnh của đoạn đã upload vẫn được ưu tiên.
 - `continue_sorting` và `play_area_small` là trạng thái lời nhắc thụ động ở màn chính: có ID lưu cùng lời thoại nhưng không tự phát. Bong bóng và nút nghe lại của robot màn chính hiện đang ẩn; callback nghe lại đã giữ ID tường minh, không thay đổi bố cục để bật lại nút. `selected_unknown` / `picked_unknown` là dự phòng khi thiếu định nghĩa món rác.
 - Danh mục là **lời nói/hướng dẫn/phản hồi**, không phải mọi nhãn nút, tên vật phẩm, văn bản mô tả ảnh, thẻ gợi ý tái sử dụng hoặc hiệu ứng âm thanh.
 - 70 ID câu đầy đủ dùng sequence, không phải ID bản thu và không cần thu/upload. Ứng dụng ghép ba đoạn theo thứ tự; nếu thiếu hoặc tải/giải mã lỗi một đoạn, đoạn đó được đọc bằng TTS và các đoạn ghi âm khác vẫn phát bình thường.
@@ -130,7 +130,7 @@ Các ID logic sau không có file ghi âm riêng; mỗi câu dùng ba đoạn tr
 - `sorting_question_giay_bao`
 - `sorting_question_mu_cu`
 
-## Câu chung cho lớp học / sân trường (22 ID)
+## Câu chung cho lớp học / sân trường (23 ID)
 
 | ID | Tên file | Lời thoại cần thu |
 |---|---|---|
@@ -153,6 +153,7 @@ Các ID logic sau không có file ghi âm riêng; mỗi câu dùng ba đoạn tr
 | `bin_unavailable` | `bin_unavailable.mp3` | Chưa xác định được vị trí thùng rác, bạn hãy chọn lại nhé! |
 | `mode_drag` | `mode_drag.mp3` | Chế độ: Bé chạm và kéo rác vào thùng, hoặc nhấn giữ chuột để kéo nhé! |
 | `mode_command` | `mode_command.mp3` | Chế độ: Bé chạm chọn rác rồi chạm thùng để tớ chạy lại nhặt nhé! |
+| `mode_command_pickup` | `mode_command_pickup.mp3` | Chạm chọn rác, Kiến Sáng sẽ tự đi nhặt. Sau đó bé chọn thùng phù hợp nhé! |
 | `mascot_updated` | `mascot_updated.mp3` | A! Đã nhận đúng ảnh kien-sang-main.png rồi! Cùng dọn lớp với bạn Kiến Sáng nhé! |
 | `selected_unknown` | `selected_unknown.mp3` | Bé đã chọn "món rác"! Hãy bấm vào thùng rác muốn bỏ nhé! |
 | `picked_unknown` | `picked_unknown.mp3` | Kiến Sáng đã nhặt "món rác"! Hãy đưa tới thùng rác thích hợp nhé! |

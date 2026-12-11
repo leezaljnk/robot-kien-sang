@@ -117,7 +117,7 @@ export const ClassroomBackground: React.FC<ClassroomBackgroundProps> = ({ onVisi
             </div>
             <p className="col-span-2 border-t border-slate-600 pt-1 text-[10px] sm:text-xs leading-snug text-amber-100">
               <span className="font-bold text-amber-200">Cách chơi: </span>
-              Chạm kéo rác vào thùng hoặc chọn rác rồi chọn thùng để nhờ Kiến Sáng.
+              Chạm kéo rác vào thùng hoặc chọn rác để Kiến Sáng tự đi nhặt, rồi chọn thùng phù hợp.
               <br />
               <span className="font-bold text-amber-200">Bàn phím: </span>
               Giữ phím mũi tên ⬆️⬇️➡️⬅️️ để di chuyển; Space / Enter để nhặt hoặc thả rác.

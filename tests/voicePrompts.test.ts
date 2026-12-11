@@ -148,6 +148,18 @@ test('sorting question sequences have all three matching public audio segments',
   }
 });
 
+test('command-mode trash selection plays the picked voice after pickup, not the selected voice', () => {
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  const start = app.indexOf('const handleClickTrashCommand');
+  const end = app.indexOf('const handleCommandBinClick', start);
+  const handler = app.slice(start, end);
+
+  assert(start >= 0 && end > start);
+  assert(handler.indexOf('beginPickup(') < handler.indexOf('`picked_${def.id}`'));
+  assert.match(handler, /def \? `picked_\$\{def\.id\}` : 'picked_unknown'/);
+  assert.doesNotMatch(handler, /selected_\$\{def\.id\}|selected_unknown/);
+});
+
 test('stopping speech pauses a recording, cancels TTS, and can be repeated', () => {
   const keys = ['window', 'Audio'] as const;
   const descriptors = keys.map(key => Object.getOwnPropertyDescriptor(globalThis, key));

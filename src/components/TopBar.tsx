@@ -115,7 +115,7 @@ export const TopBar: React.FC<TopBarProps> = ({
               ? 'bg-white text-orange-600 shadow-md ring-1 ring-orange-200'
               : 'text-slate-600 hover:text-slate-900'
           }`}
-          title="Bé chạm hoặc bấm chọn rác rồi chạm hoặc bấm thùng, Kiến Sáng sẽ chạy lại nhặt"
+          title="Bé chọn rác để Kiến Sáng tự đi nhặt, rồi chọn thùng phù hợp"
         >
           <Bot className="w-3.5 h-3.5" />
           <span>Nhờ Kiến Sáng</span>

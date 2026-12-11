@@ -44,7 +44,7 @@
 
 > Sau đây, chúng em xin demo một lượt chơi.
 >
-> Đầu tiên, chúng em mở trò chơi và chọn một món rác trên màn hình. Có thể kéo món rác vào thùng mà mình cho là phù hợp, hoặc chọn món rác rồi chọn thùng để Robot Kiến Sáng mang tới.
+> Đầu tiên, chúng em mở trò chơi và chọn một món rác trên màn hình. Có thể kéo món rác vào thùng mà mình cho là phù hợp, hoặc chọn món rác để Robot Kiến Sáng tự đi nhặt, rồi chọn thùng phù hợp để robot mang tới.
 >
 > Ví dụ, chúng em chọn **[tên món rác]** và đưa vào thùng **[tên thùng]**. Khi chọn đúng, trò chơi tặng một ngôi sao; nếu chọn chưa đúng, Robot sẽ nhắc để người chơi thử lại. Mục tiêu của lượt chơi là đạt 10 ngôi sao.
 >
