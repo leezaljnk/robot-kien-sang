@@ -222,9 +222,7 @@ export default function App() {
   const [hasStartedGame, setHasStartedGame] = useState(false);
   const [isMobilePortrait, setIsMobilePortrait] = useState(false);
   const [dismissPortraitPrompt, setDismissPortraitPrompt] = useState(false);
-  const welcomeSoundPlayedRef = useRef(false);
   const homeWelcomePlayedRef = useRef(false);
-
   useEffect(() => {
     const portraitQuery = window.matchMedia(
       '(max-width: 767px) and (orientation: portrait) and (pointer: coarse)'
@@ -238,12 +236,6 @@ export default function App() {
     portraitQuery.addEventListener('change', updateOrientation);
     return () => portraitQuery.removeEventListener('change', updateOrientation);
   }, []);
-
-  useEffect(() => {
-    if (!gameReady || welcomeSoundPlayedRef.current) return;
-    welcomeSoundPlayedRef.current = true;
-    playSuccessSfx();
-  }, [gameReady]);
 
   // Load project frames and local custom assets before enabling the start button.
   useEffect(() => {
@@ -579,10 +571,10 @@ export default function App() {
   );
 
   useEffect(() => {
-    if (!gameReady || hasStartedGame || homeWelcomePlayedRef.current) return;
+    if (!gameReady || homeWelcomePlayedRef.current) return;
     homeWelcomePlayedRef.current = true;
     triggerSpeech('Kiến Sáng đã sẵn sàng rồi. Cùng chơi và học cách phân loại rác nhé!', 'home_welcome');
-  }, [gameReady, hasStartedGame, triggerSpeech]);
+  }, [gameReady, triggerSpeech]);
 
   // Spawn five non-overlapping trash items.
   const spawnTrashBatch = useCallback(() => {
@@ -814,11 +806,11 @@ export default function App() {
   };
 
   const handleStartGame = () => {
+    triggerSpeech('Chào bạn nhỏ! Cùng Kiến Sáng dọn sạch lớp học nhé!', 'welcome');
+    setHasStartedGame(true);
     if (binsReadyRef.current && activeItemsRef.current.length === 0) {
       spawnTrashBatch();
     }
-    setHasStartedGame(true);
-    triggerSpeech('Chào bạn nhỏ! Cùng Kiến Sáng dọn sạch lớp học nhé!', 'welcome');
   };
 
   // Check victory condition

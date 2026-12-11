@@ -99,7 +99,7 @@ test('every speech/feedback call passes an explicit ID, and literal text matches
   }
 });
 
-test('home and classroom welcome use their public recordings by default', () => {
+test('home readiness and start use their respective welcome recordings', () => {
   const clips = { correct: null, incorrect: null, victory: null };
   assert.equal(getVoiceClipForPlayback('home_welcome', clips, '/app/'), '/app/voice/home_welcome.mp3');
   assert.equal(getVoiceClipForPlayback('welcome', clips, '/app/'), '/app/voice/welcome.mp3');
@@ -109,7 +109,10 @@ test('home and classroom welcome use their public recordings by default', () => 
     assert(existsSync(new URL(`../public/voice/${id}.mp3`, import.meta.url)), id);
   }
   const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
-  assert.match(app, /const handleStartGame = \(\) => \{\s*setHasStartedGame\(true\);\s*triggerSpeech\('[^']+', 'welcome'\);/);
+  assert.match(app, /if \(!gameReady \|\| homeWelcomePlayedRef\.current\) return;[\s\S]*?triggerSpeech\('Kiến Sáng đã sẵn sàng rồi\. Cùng chơi và học cách phân loại rác nhé!', 'home_welcome'\)/);
+  const startHandler = app.slice(app.indexOf('const handleStartGame'), app.indexOf('// Check victory condition'));
+  assert.match(startHandler, /triggerSpeech\('Chào bạn nhỏ! Cùng Kiến Sáng dọn sạch lớp học nhé!', 'welcome'\)/);
+  assert(startHandler.indexOf('triggerSpeech(') < startHandler.indexOf('setHasStartedGame(true)'));
 });
 
 test('sorting questions are spoken at round start; choosing and connecting use no extra voice clips', () => {
