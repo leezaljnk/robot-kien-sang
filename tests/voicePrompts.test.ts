@@ -11,7 +11,6 @@ import {
 import { TRASH_ITEMS } from '../src/data/trashItems';
 import { YARD_TRASH_ITEMS } from '../src/data/yardTrashItems';
 import { SORTING_GAME_WASTES } from '../src/data/sortingGame';
-import { sharedAssetsToState } from '../src/utils/sharedAssets';
 import { embedOfflineAssets } from '../src/utils/offlineAssets';
 import { parseSettingsFile } from '../src/utils/settingsTransfer';
 import { speakKienSang, speakKienSangSequence, stopKienSangSpeech } from '../src/utils/audio';
@@ -282,15 +281,6 @@ test('sequence playback fills missing clips with TTS in order and stop cancels e
   }
 });
 
-test('Supabase upload policy allows every catalog ID, including dynamic scene IDs', () => {
-  const sql = readFileSync(new URL('../supabase/setup.sql', import.meta.url), 'utf8');
-  const patterns = [...sql.matchAll(/asset_id ~ '([^']+)'/g)].map(match => new RegExp(match[1]));
-  for (const prompt of VOICE_PROMPTS) {
-    const id = `voice/${prompt.id}`;
-    assert(sql.includes(`'${id}'`) || patterns.some(pattern => pattern.test(id)), `Upload denied: ${id}`);
-  }
-});
-
 test('victory scripts follow the actual star goal', () => {
   const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
   const goal = Number(app.match(/const MAX_SCORE = (\d+);/)?.[1]);
@@ -356,9 +346,7 @@ test('recordings play for all IDs, missing files fall back, and autoplay blocks 
   }
 });
 
-test('shared voices, offline embedding and JSON roundtrip preserve recordings and discard retired full clips', async () => {
-  const shared = sharedAssetsToState(VOICE_PROMPTS.map(p => ({ id: `voice/${p.id}`, revision: 'v1' })));
-  for (const prompt of VOICE_PROMPTS) assert.match(shared.voiceClips![prompt.id] || '', new RegExp(`voice/${prompt.id}\\?v=v1$`));
+test('offline embedding and JSON roundtrip preserve recordings and discard retired full clips', async () => {
   const clips = Object.fromEntries(VOICE_PROMPTS.map(p => [p.id, 'data:audio/mpeg;base64,YQ==']));
   const embedded = await embedOfflineAssets({
     customCostumes: {}, customTrashImages: {}, mascotScale: 1, binScale: 0.85,

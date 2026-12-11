@@ -404,7 +404,6 @@ export default defineConfig(() => {
       rollupOptions: {
         input: {
           game: path.resolve(__dirname, 'index.html'),
-          editor: path.resolve(__dirname, 'editor.html'),
         },
       },
     },

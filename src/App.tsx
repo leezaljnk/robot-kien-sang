@@ -19,7 +19,6 @@ import { createMascotPosition } from './utils/mascotPosition';
 import { getNonOverlappingTrashSpawnSlots, getTrashSpawnSlots } from './utils/trashSpawn';
 import { drawClassroomTrashItems, drawTrashItems } from './utils/trashCycle';
 import { currentVoiceClips, getVoiceClipForPlayback, VOICE_PROMPT_TEXTS, VOICE_PROMPTS, VOICE_SEQUENCES, type TriggerSpeech } from './data/voicePrompts';
-import { listSharedAssets, sharedAssetsEnabled, sharedAssetsToState } from './utils/sharedAssets';
 import { loadProjectAssets } from './utils/preloadedAssets';
 import {
   playPickSfx,
@@ -94,7 +93,7 @@ const STORAGE_KEY_MASCOT_COSTUMES = 'kien_sang_costumes_v1';
 type GameScene = 'classroom' | 'yard';
 
 export default function App() {
-  const [sharedError, setSharedError] = useState('');
+  const [assetError, setAssetError] = useState('');
   const [score, setScore] = useState(0);
   const [gameMode, setGameMode] = useState<GameMode>('drag');
   const [activeItems, setActiveItems] = useState<ActiveTrashItem[]>([]);
@@ -244,26 +243,6 @@ export default function App() {
     playSuccessSfx();
   }, [gameReady]);
 
-  const refreshSharedAssets = useCallback(async () => {
-    const shared = sharedAssetsToState(await listSharedAssets());
-    setCustomCostumes(prev => ({ ...prev, ...shared.customCostumes }));
-    setCustomTrashImages(prev => ({ ...prev, ...shared.customTrashImages }));
-    if (shared.customMascotUrl) setCustomMascotUrl(shared.customMascotUrl);
-    if (shared.customOrganicUrl) setCustomOrganicUrl(shared.customOrganicUrl);
-    if (shared.customRecyclableUrl) setCustomRecyclableUrl(shared.customRecyclableUrl);
-    if (shared.voiceClips) {
-      const clips = shared.voiceClips;
-      setVoiceClips(prev => ({
-        ...prev,
-        ...Object.fromEntries(Object.entries(clips).filter(([, url]) => url)),
-        correct: clips.correct || prev.correct,
-        incorrect: clips.incorrect || prev.incorrect,
-        victory: clips.victory || prev.victory,
-      }));
-    }
-    setSharedError('');
-  }, []);
-
   // Load project frames and local custom assets before enabling the start button.
   useEffect(() => {
     let isMounted = true;
@@ -291,7 +270,7 @@ export default function App() {
           savedRecyclable,
           savedBinScale,
           savedTrashImages,
-        ] = sharedAssetsEnabled ? [null, null, null, null, null, null, null, null] : await Promise.all([
+        ] = await Promise.all([
           getPersistentItem<VoiceClips | null>(STORAGE_KEY_VOICE, null),
           getPersistentItem<string | null>(STORAGE_KEY_MASCOT, null),
           getPersistentItem<number | null>(STORAGE_KEY_SCALE, null),
@@ -369,7 +348,7 @@ export default function App() {
         }
       } catch (err) {
         console.warn('Error loading persistent storage:', err);
-        if (isMounted) setSharedError('Không thể tải tùy chỉnh. Đang sử dụng tài nguyên hiện có.');
+        if (isMounted) setAssetError('Không thể tải tùy chỉnh. Đang sử dụng tài nguyên hiện có.');
       } finally {
         if (isMounted) setAssetsLoaded(true);
       }
@@ -380,25 +359,6 @@ export default function App() {
       isMounted = false;
     };
   }, []);
-
-  useEffect(() => {
-    if (!assetsLoaded) return;
-    let cancelled = false;
-    const loadOptionalAssets = async () => {
-      if (sharedAssetsEnabled && !cancelled) {
-        try {
-          await refreshSharedAssets();
-        } catch (err) {
-          console.error('Lỗi tải tài nguyên dùng chung:', err);
-          if (!cancelled) {
-            setSharedError(err instanceof Error ? err.message : 'Không thể tải tài nguyên chung.');
-          }
-        }
-      }
-    };
-    void loadOptionalAssets();
-    return () => { cancelled = true; };
-  }, [assetsLoaded, refreshSharedAssets]);
 
   useEffect(() => {
     if (!assetsLoaded) return;
@@ -417,7 +377,7 @@ export default function App() {
       } catch (err) {
         if (!cancelled) {
           console.error('Không tải được ảnh trang phục Kiến Sáng:', mascotUrl, err);
-          setSharedError('Ảnh Kiến Sáng không tải được. Hãy kiểm tra kết nối rồi tải lại trang.');
+          setAssetError('Ảnh Kiến Sáng không tải được. Hãy kiểm tra tài nguyên và tải lại trang.');
         }
       }
     };
@@ -1607,7 +1567,7 @@ export default function App() {
                   {!gameReady && <span className="h-3.5 w-3.5 animate-spin rounded-full border-2 border-white/35 border-t-amber-300" aria-hidden="true" />}
                   {gameReady
                     ? 'Trò chơi đã sẵn sàng. Bấm nút để cùng khám phá!'
-                    : sharedError || 'Đang tải hình ảnh và chuẩn bị khu vui chơi…'}
+                    : assetError || 'Đang tải hình ảnh và chuẩn bị khu vui chơi…'}
                 </div>
               </div>
             </div>
@@ -1616,7 +1576,6 @@ export default function App() {
       )}
       {/* Thanh công cụ trên cùng */}
       {!isGardenOpen && !isSortingGameOpen && !isHeadTiltGameOpen && !isHandPickupGameOpen && !isEnglishGameOpen && <TopBar
-        readOnly={sharedAssetsEnabled}
         score={score}
         maxScore={MAX_SCORE}
         gameMode={gameMode}
@@ -1644,11 +1603,8 @@ export default function App() {
         customCostumesCount={Object.keys(customCostumes).filter((k) => !!customCostumes[k as CostumeId]).length}
         totalCostumesCount={MASCOT_COSTUMES.length}
       />}
-      {sharedError && <div role="alert" className="bg-red-50 text-red-800 text-xs p-2 z-50">
-        Không tải được tài nguyên dùng chung; đang giữ ảnh hiện có. {sharedError}
-        <button className="ml-2 underline" onClick={() => {
-          refreshSharedAssets().catch(err => setSharedError(err instanceof Error ? err.message : 'Lỗi tải tài nguyên.'));
-        }}>Thử lại</button>
+      {assetError && <div role="alert" className="bg-red-50 text-red-800 text-xs p-2 z-50">
+        {assetError}
       </div>}
 
       {/* KHUNG CẢNH LỚP HỌC CHÍNH */}
@@ -1700,7 +1656,7 @@ export default function App() {
         )}
 
         {/* Nút bấm nhanh / Nhắc nhở mở Xưởng Trang Phục Scratch của Bạn Kiến Sáng */}
-        {!sharedAssetsEnabled && <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 flex items-center gap-2">
+        <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 flex items-center gap-2">
           <button
             onClick={() => setIsCostumesModalOpen(true)}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl shadow-lg border-2 text-xs font-black transition active:scale-95 cursor-pointer backdrop-blur-xs bg-white/95 border-orange-400 text-orange-850 hover:bg-orange-50"
@@ -1712,7 +1668,7 @@ export default function App() {
               {Object.keys(customCostumes).filter((k) => !!customCostumes[k]).length}/{MASCOT_COSTUMES.length}
             </span>
           </button>
-        </div>}
+        </div>
 
         {/* THÙNG RÁC GÓC TRÁI: RÁC HỮU CƠ / THỨC ĂN & CÂY CỎ (MÀU XANH LÁ) */}
         <div
@@ -1727,7 +1683,7 @@ export default function App() {
             bounce={bouncingBin === 'organic'}
             customImageSrc={customOrganicUrl}
             binScale={binScale}
-            onOpenUploadModal={sharedAssetsEnabled ? undefined : () => {
+            onOpenUploadModal={() => {
               setTargetBinCategory('organic');
               setIsTrashBinModalOpen(true);
             }}
@@ -1755,7 +1711,7 @@ export default function App() {
             bounce={bouncingBin === 'recyclable'}
             customImageSrc={customRecyclableUrl}
             binScale={binScale}
-            onOpenUploadModal={sharedAssetsEnabled ? undefined : () => {
+            onOpenUploadModal={() => {
               setTargetBinCategory('recyclable');
               setIsTrashBinModalOpen(true);
             }}
@@ -1783,7 +1739,7 @@ export default function App() {
           facingDirection={facingDirection}
           carriedItemDef={carriedItemDef}
           carriedItemVariant={carriedItem?.visualVariant}
-          onOpenMascotModal={sharedAssetsEnabled ? undefined : () => setIsCostumesModalOpen(true)}
+          onOpenMascotModal={() => setIsCostumesModalOpen(true)}
         />
 
         {/* CÁC MÓN RÁC TRÊN SÀN (5 MÓN MỖI LẦN) */}
@@ -1981,7 +1937,7 @@ export default function App() {
             setIsVictoryModalOpen(false);
             setIsScratchModalOpen(true);
           }}
-          onOpenOfflineHtmlModal={sharedAssetsEnabled ? undefined : () => {
+          onOpenOfflineHtmlModal={() => {
             setIsVictoryModalOpen(false);
             setIsOfflineHtmlModalOpen(true);
           }}

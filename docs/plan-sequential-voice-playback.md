@@ -69,7 +69,7 @@ Danh mục hiện hành gồm 49 đoạn dùng chung/tên món; các tên món t
 - `src/App.tsx`: tại luồng phát câu chọn/nhặt, chuyển ID câu sang sequence khi có đủ clip; giữ nguyên nội dung hiển thị và ID logic.
 - `src/components/ReuseSortingGame.tsx`: phát sequence câu hỏi khi bắt đầu mỗi lượt; dùng hiệu ứng âm thanh khi nối ý tưởng.
 - `src/components/VoiceStudioModal.tsx`: nhóm các đoạn thành câu mở đầu, câu kết thúc và tên món; cho thu/nghe thử từng đoạn và nghe thử cả câu đã ghép. Không yêu cầu thu lại 71 câu đầy đủ để bật tính năng.
-- `src/utils/sharedAssets.ts`, `supabase/setup.sql` và editor tài nguyên chia sẻ: cho phép upload/phát hành các ID đoạn mới theo hợp đồng ID hiện hành.
+- Các ID đoạn mới dùng tài nguyên trong project, tùy chỉnh lưu cục bộ, JSON và HTML offline.
 - Lưu trữ cục bộ, JSON và xuất HTML offline: xác nhận `voiceClips` chứa đủ các đoạn, được roundtrip và nhúng offline. Khi nhập JSON cũ, bỏ qua clip full-sentence đã nghỉ.
 - `scripts/generate_voice_catalog.ts` và `docs/voice-prompts.md`: cập nhật danh mục, tên file, nội dung đoạn, hướng dẫn thu và ghi rõ các ID câu đầy đủ là bản ghi legacy dùng làm fallback.
 
@@ -98,7 +98,7 @@ Danh mục hiện hành gồm 49 đoạn dùng chung/tên món; các tên món t
 ### Bước 4 — Cập nhật phòng thu và tài nguyên
 
 - Hiển thị các đoạn cần thu theo nhóm, trạng thái clip đã có/chưa có, nghe thử đoạn riêng và nghe thử cả sequence.
-- Thêm ID đoạn vào danh mục tài nguyên chia sẻ và chính sách Supabase.
+- Thêm ID đoạn vào danh mục tài nguyên và tài liệu thu âm.
 - Kiểm tra upload, local storage, JSON import/export, asset revision, preloaded state và offline HTML.
 - Loại prompt full-sentence đã chuyển khỏi danh mục, Voice Studio, asset slots và chính sách upload; clip cũ trong storage không được phát hoặc nhập lại vào state.
 
@@ -117,6 +117,6 @@ Danh mục hiện hành gồm 49 đoạn dùng chung/tên món; các tên món t
 - Các prompt ngoài phạm vi, gồm sáu câu Khu vườn và 11 câu thường của Thử tài phân loại, tiếp tục phát như hiện tại.
 - 60 ID bản thu câu đầy đủ đã chuyển không còn trong catalogue; ID logic vẫn ánh xạ được sang đủ ba đoạn.
 - Phòng thu có thể thu, nghe thử và lưu clip đoạn; preview câu ghép nghe được.
-- Các clip đoạn hoạt động qua local storage, shared assets, JSON và HTML offline; ID mới được chính sách Supabase cho phép.
+- Các clip đoạn hoạt động qua lưu trữ cục bộ, JSON và HTML offline.
 - Catalogue tài liệu phản ánh chính xác ID đoạn, nội dung thu và các ID legacy.
 - Test unit/integration liên quan, `npm run lint` và `npm run build` đều qua.

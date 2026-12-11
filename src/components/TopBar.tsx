@@ -3,7 +3,6 @@ import { GameMode } from '../types';
 import { Star, Mic, FileCode, RotateCcw, Hand, HandGrab, ScanFace, Bot, Camera, Trash2, FolderUp, Shirt, Globe, Sparkles } from 'lucide-react';
 
 interface TopBarProps {
-  readOnly?: boolean;
   score: number;
   maxScore: number;
   gameMode: GameMode;
@@ -30,7 +29,6 @@ interface TopBarProps {
 }
 
 export const TopBar: React.FC<TopBarProps> = ({
-  readOnly = false,
   score,
   maxScore,
   gameMode,
@@ -62,7 +60,6 @@ export const TopBar: React.FC<TopBarProps> = ({
       {/* Brand & Tên game (Click avatar để đổi ảnh Kiến Sáng) */}
       <div className="flex items-center gap-2.5">
         <button
-          disabled={readOnly}
           onClick={onOpenMascotModal}
           title="Bấm để tải ảnh kien-sang-main.png của bạn"
           className="relative group w-11 h-11 rounded-2xl bg-amber-100 border-2 border-orange-300 p-0.5 flex items-center justify-center shadow-md overflow-hidden shrink-0 hover:border-orange-500 transition-transform active:scale-95 cursor-pointer"
@@ -83,7 +80,6 @@ export const TopBar: React.FC<TopBarProps> = ({
               Robot Kiến Sáng
             </h1>
             <button
-              hidden={readOnly}
               onClick={onOpenMascotModal}
               title="Đổi ảnh bạn Kiến Sáng chuẩn kien-sang-main.png"
               className="text-[10px] font-black px-1.5 py-0.5 rounded-md bg-orange-100 hover:bg-orange-200 text-orange-700 border border-orange-300 transition"
@@ -181,7 +177,7 @@ export const TopBar: React.FC<TopBarProps> = ({
       </div>
 
       {/* Các nút công cụ: Đổi ảnh k-v-2 + Thu âm giọng bé + Tải file Scratch */}
-      <div className={readOnly ? 'hidden' : 'flex items-center gap-2'}>
+      <div className="flex items-center gap-2">
         <button
           onClick={onOpenCostumesModal}
           className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black transition shadow-sm border ${
@@ -281,10 +277,6 @@ export const TopBar: React.FC<TopBarProps> = ({
           <RotateCcw className="w-4 h-4" />
         </button>
       </div>
-      {readOnly && <button onClick={onRestart} title="Chơi lại từ đầu"
-        className="p-2 rounded-xl text-slate-600 hover:bg-slate-100">
-        <RotateCcw className="w-4 h-4" />
-      </button>}
     </header>
   );
 };

@@ -1,18 +1,17 @@
 # Danh sách ID và lời thoại cho các màn chơi
 
-Có **95 ID bản thu**, gồm 46 câu đầy đủ và 49 đoạn. Nguồn chuẩn: [voicePrompts.ts](../src/data/voicePrompts.ts).
+Có **94 ID bản thu**, gồm 45 câu đầy đủ và 49 đoạn. Nguồn chuẩn: [voicePrompts.ts](../src/data/voicePrompts.ts).
 Tạo lại danh sách bằng `node --import tsx scripts/generate_voice_catalog.ts`.
 
 - Mỗi lệnh gọi `triggerSpeech(text, voiceId)` truyền ID tường minh; không dò ID theo nội dung khi phát hoặc nghe lại.
-- Đặt bản thu tại `public/voice/<ID>.mp3`, hoặc upload vào `voice/<ID>` trong editor. Phòng thu, JSON và HTML offline dùng chung danh mục này.
+- Đặt bản thu tại `public/voice/<ID>.mp3`; phòng thu trong game, JSON và HTML offline dùng chung danh mục này.
 - Thiếu bản thu hoặc phát lỗi: dùng giọng đọc trình duyệt. Trình duyệt vẫn có thể chặn autoplay khi chưa có tương tác.
-- Chạy lại [supabase/setup.sql](../supabase/setup.sql) để cho phép các ID mới trên hệ thống đã triển khai.
 - Phải thu lại `victory.mp3` theo mốc **20 sao** và các câu đã đổi nội dung (đặc biệt `batch_complete.mp3`, `approach_bin.mp3`, `approach_trash.mp3`); file cũ không tự đổi tiếng nói.
 - Ba câu khen đúng dùng ba ID riêng để bản thu khớp văn bản; không dùng chung `correct.mp3` cho câu khác nữa.
 - Khu vườn đọc kết quả cố định bằng `garden_victory`; số điểm biến thiên vẫn hiển thị riêng trên màn hình, không nằm trong bản thu.
 - Thu lại `hand_pickup_victory.mp3` nếu đã có bản cũ: câu mới nói "tất cả món rác" để phù hợp với số món tùy nhập.
 - Thử tài phân loại đọc câu hỏi ghép ba đoạn “Từ → tên món → bé có thể tạo ra gì?” khi bắt đầu mỗi lượt. Chọn món hoặc nối ý tưởng không phát câu thoại; nối ý tưởng phát hiệu ứng “ting ting”. Các phản hồi khác và lời chúc hoàn thành vẫn dùng ID riêng.
-- Với câu hỏi ghép của Thử tài phân loại, đoạn giữa dùng file `public/voice/sorting_question_<wasteId>.mp3`; ghép lần lượt với `voice_piece_sorting_question_prefix.mp3` và `voice_piece_sorting_question_suffix.mp3`. Bản thu tùy chỉnh của đoạn đã upload vẫn được ưu tiên.
+- Với câu hỏi ghép của Thử tài phân loại, đoạn giữa dùng file `public/voice/sorting_question_<wasteId>.mp3`; ghép lần lượt với `voice_piece_sorting_question_prefix.mp3` và `voice_piece_sorting_question_suffix.mp3`.
 - `continue_sorting` và `play_area_small` là trạng thái lời nhắc thụ động ở màn chính: có ID lưu cùng lời thoại nhưng không tự phát. Bong bóng và nút nghe lại của robot màn chính hiện đang ẩn; callback nghe lại đã giữ ID tường minh, không thay đổi bố cục để bật lại nút. `selected_unknown` / `picked_unknown` là dự phòng khi thiếu định nghĩa món rác.
 - Danh mục là **lời nói/hướng dẫn/phản hồi**, không phải mọi nhãn nút, tên vật phẩm, văn bản mô tả ảnh, thẻ gợi ý tái sử dụng hoặc hiệu ứng âm thanh.
 - 70 ID câu đầy đủ dùng sequence, không phải ID bản thu và không cần thu/upload. Ứng dụng ghép ba đoạn theo thứ tự; nếu thiếu hoặc tải/giải mã lỗi một đoạn, đoạn đó được đọc bằng TTS và các đoạn ghi âm khác vẫn phát bình thường.
@@ -169,13 +168,12 @@ Các ID logic sau không có file ghi âm riêng; mỗi câu dùng ba đoạn tr
 | `garden_game_over` | `garden_game_over.mp3` | Nghỉ một chút nhé! Lần sau mình nhớ né gạch, đá và cành cây nhé! |
 | `garden_victory` | `garden_victory.mp3` | Tuyệt vời, bạn nhỏ! Bạn đã đón đủ món ngon. Tuyệt lắm! |
 
-## Thử tài phân loại — câu đầy đủ thông thường (10 ID)
+## Thử tài phân loại — câu đầy đủ thông thường (9 ID)
 
 | ID | Tên file | Lời thoại cần thu |
 |---|---|---|
 | `sorting_intro` | `sorting_intro.mp3` | Mỗi lượt có một món đồ có thể tái sử dụng. Bé hãy tìm các ý tưởng phù hợp nhé. |
 | `sorting_start` | `sorting_start.mp3` | Kéo từ món rác đến hình phù hợp, hoặc chạm vào hình để nối. |
-| `sorting_removed` | `sorting_removed.mp3` | Đã gỡ lựa chọn. Bé có thể nối hình khác rồi kiểm tra nhé! |
 | `sorting_select` | `sorting_select.mp3` | Bé hãy nối một hay nhiều hình phù hợp trước nhé! |
 | `sorting_retry` | `sorting_retry.mp3` | Bé thử gỡ đường nối có dấu X rồi kiểm tra lại nhé! |
 | `sorting_round_complete` | `sorting_round_complete.mp3` | Chúc mừng bé! |

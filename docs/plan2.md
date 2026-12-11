@@ -64,7 +64,7 @@ Màn chơi mới cần được biểu diễn như một giá trị scene/mode r
 - **Dữ liệu và hình ảnh:** dùng `src/data/trashItems.ts` làm nguồn category và ánh xạ hình theo ID. Ưu tiên ảnh rác tương ứng trong `public/images/trash/`; với các vật phẩm có minh họa phù hợp, dùng ảnh trong `public/images/thu-tai-phan-loai/rac-chinh/`. Không giả định hai thư mục có cùng tập ID: cần lập manifest ánh xạ rõ ràng, kiểm tra file tồn tại và chọn fallback hợp lý khi thiếu ảnh.
 - **Luật chơi:** tách chọn câu hỏi, phân loại câu trả lời, chuẩn hóa tín hiệu và debounce thành hàm thuần để có thể kiểm thử không cần webcam.
 - **Vòng đời camera:** một hook/module chuyên trách xin quyền, tạo model, đọc khung hình và phát tín hiệu đã chuẩn hóa; component game chỉ nhận trạng thái camera và lựa chọn trái/phải.
-- **Lưu trữ:** không lưu video, ảnh, landmark hoặc lịch sử nhận diện vào storage. Không cần thay đổi Supabase.
+- **Lưu trữ:** không lưu video, ảnh, landmark hoặc lịch sử nhận diện; xử lý trên thiết bị.
 
 ### Rủi ro và điều kiện cần xác minh sớm
 
@@ -283,4 +283,4 @@ Có thể dùng prompt sau để giao việc triển khai sau khi chốt các đ
 >
 > ### Giới hạn phạm vi
 >
-> Không gửi/lưu camera, không tự bật camera, không thêm backend/Supabase, không thay đổi game kéo-thả/ra lệnh/game tái sử dụng, không xây trang HTML độc lập, không tích hợp mode mới vào HTML offline export, và không thêm các tính năng AI khác ngoài nhận biết cử động trái/phải.
+> Không gửi/lưu camera, không tự bật camera, không thêm backend hoặc lưu trữ mạng, không thay đổi game kéo-thả/ra lệnh/game tái sử dụng, không xây trang HTML độc lập, không tích hợp mode mới vào HTML offline export, và không thêm các tính năng AI khác ngoài nhận biết cử động trái/phải.

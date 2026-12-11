@@ -343,4 +343,4 @@ Danh mục hiện tại có **98 ID** cho lớp học, sân trường, khu vư�
 
 Các màn dùng chung `triggerSpeech(text, voiceId)` với ID bắt buộc, kể cả lời chọn rác động. Thử tài phân loại đọc phản hồi nối/gỡ, kiểm tra đúng/sai và hoàn thành; giữ phản hồi hoàn thành lượt 4,5 giây trước khi chuyển lượt để hạn chế cắt câu. Nhấn lời nhắc an toàn để nghe bản thu. Khu vườn đọc hướng dẫn, chế độ, va chạm và kết quả; điểm số biến thiên chỉ hiển thị, không nằm trong bản thu kết quả cố định.
 
-Phòng thu, tài nguyên dùng chung, nhập/xuất JSON và HTML offline đều nhận danh mục mới. Hệ thống Supabase đã triển khai cần chạy lại [setup.sql](../supabase/setup.sql) trước khi upload ID mới. Bản thu chiến thắng lớp học cần đổi thành **20 sao**. Thiếu bản thu hoặc phát lỗi sẽ dùng giọng đọc trình duyệt; các thẻ gợi ý hình ảnh và nhãn giao diện không được tự chuyển thành lời thoại.
+Phòng thu, tùy chỉnh cục bộ, nhập/xuất JSON và HTML offline đều nhận danh mục mới. Bản thu chiến thắng lớp học cần đổi thành **20 sao**. Thiếu bản thu hoặc phát lỗi sẽ dùng giọng đọc trình duyệt; các thẻ gợi ý hình ảnh và nhãn giao diện không được tự chuyển thành lời thoại.
