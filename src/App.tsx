@@ -1587,6 +1587,7 @@ export default function App() {
       {!isGardenOpen && !isSortingGameOpen && !isHeadTiltGameOpen && !isHandPickupGameOpen && !isEnglishGameOpen && <TopBar
         score={score}
         maxScore={MAX_SCORE}
+        showCustomizationTools={import.meta.env.DEV}
         gameMode={gameMode}
         onSelectGameMode={handleSelectGameMode}
         onOpenSortingGame={() => setIsSortingGameOpen(true)}
@@ -1665,19 +1666,21 @@ export default function App() {
         )}
 
         {/* Nút bấm nhanh / Nhắc nhở mở Xưởng Trang Phục Scratch của Bạn Kiến Sáng */}
-        <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 flex items-center gap-2">
-          <button
-            onClick={() => setIsCostumesModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl shadow-lg border-2 text-xs font-black transition active:scale-95 cursor-pointer backdrop-blur-xs bg-white/95 border-orange-400 text-orange-850 hover:bg-orange-50"
-            title="Mở Xưởng tải lên 12 ảnh tìm rác và 15 nhóm cầm rác Scratch của Bạn Kiến Sáng"
-          >
-            <Shirt className="w-3.5 h-3.5 text-orange-600" />
-            <span>Trang Phục Bạn Kiến</span>
-            <span className="px-1.5 py-0.2 rounded-full bg-orange-100 text-orange-800 text-[10px] font-black">
-              {Object.keys(customCostumes).filter((k) => !!customCostumes[k]).length}/{MASCOT_COSTUMES.length}
-            </span>
-          </button>
-        </div>
+        {import.meta.env.DEV && (
+          <div className="absolute top-3 right-3 sm:top-4 sm:right-4 z-20 flex items-center gap-2">
+            <button
+              onClick={() => setIsCostumesModalOpen(true)}
+              className="flex items-center gap-1.5 px-3 py-1.5 rounded-2xl shadow-lg border-2 text-xs font-black transition active:scale-95 cursor-pointer backdrop-blur-xs bg-white/95 border-orange-400 text-orange-850 hover:bg-orange-50"
+              title="Mở Xưởng tải lên 12 ảnh tìm rác và 15 nhóm cầm rác Scratch của Bạn Kiến Sáng"
+            >
+              <Shirt className="w-3.5 h-3.5 text-orange-600" />
+              <span>Trang Phục Bạn Kiến</span>
+              <span className="px-1.5 py-0.2 rounded-full bg-orange-100 text-orange-800 text-[10px] font-black">
+                {Object.keys(customCostumes).filter((k) => !!customCostumes[k]).length}/{MASCOT_COSTUMES.length}
+              </span>
+            </button>
+          </div>
+        )}
 
         {/* THÙNG RÁC GÓC TRÁI: RÁC HỮU CƠ / THỨC ĂN & CÂY CỎ (MÀU XANH LÁ) */}
         <div
@@ -1692,10 +1695,10 @@ export default function App() {
             bounce={bouncingBin === 'organic'}
             customImageSrc={customOrganicUrl}
             binScale={binScale}
-            onOpenUploadModal={() => {
+            onOpenUploadModal={import.meta.env.DEV ? () => {
               setTargetBinCategory('organic');
               setIsTrashBinModalOpen(true);
-            }}
+            } : undefined}
             onClick={() => {
               if (gameMode === 'command') {
                 handleCommandBinClick('organic');
@@ -1720,10 +1723,10 @@ export default function App() {
             bounce={bouncingBin === 'recyclable'}
             customImageSrc={customRecyclableUrl}
             binScale={binScale}
-            onOpenUploadModal={() => {
+            onOpenUploadModal={import.meta.env.DEV ? () => {
               setTargetBinCategory('recyclable');
               setIsTrashBinModalOpen(true);
-            }}
+            } : undefined}
             onClick={() => {
               if (gameMode === 'command') {
                 handleCommandBinClick('recyclable');
@@ -1748,7 +1751,7 @@ export default function App() {
           facingDirection={facingDirection}
           carriedItemDef={carriedItemDef}
           carriedItemVariant={carriedItem?.visualVariant}
-          onOpenMascotModal={() => setIsCostumesModalOpen(true)}
+          onOpenMascotModal={import.meta.env.DEV ? () => setIsCostumesModalOpen(true) : undefined}
         />
 
         {/* CÁC MÓN RÁC TRÊN SÀN (5 MÓN MỖI LẦN) */}
@@ -1845,7 +1848,7 @@ export default function App() {
       )}
 
       {/* MODAL CẬP NHẬT ẢNH CHO 2 THÙNG RÁC */}
-      {isTrashBinModalOpen && <React.Suspense fallback={modalLoadingFallback}>
+      {import.meta.env.DEV && isTrashBinModalOpen && <React.Suspense fallback={modalLoadingFallback}>
         <TrashBinModal
           isOpen={isTrashBinModalOpen}
           onClose={() => setIsTrashBinModalOpen(false)}
@@ -1859,7 +1862,7 @@ export default function App() {
       </React.Suspense>}
 
       {/* MODAL QUẢN LÝ & TẢI ẢNH 16 LOẠI RÁC (8 HỮU CƠ + 8 VÔ CƠ) */}
-      {isTrashItemsModalOpen && <React.Suspense fallback={modalLoadingFallback}>
+      {import.meta.env.DEV && isTrashItemsModalOpen && <React.Suspense fallback={modalLoadingFallback}>
         <TrashItemUploadModal
           isOpen={isTrashItemsModalOpen}
           onClose={() => setIsTrashItemsModalOpen(false)}
@@ -1872,7 +1875,7 @@ export default function App() {
       {/* MODAL XƯỞNG TRANG PHỤC SCRATCH BẠN KIẾN SÁNG (tim_rac, cam_rac, vui, buon) */}
       <ErrorBoundary fallbackTitle="Lỗi hiển thị Xưởng Trang Phục Bạn Kiến">
         <React.Suspense fallback={modalLoadingFallback}>
-          {isCostumesModalOpen && <MascotCostumesModal
+          {import.meta.env.DEV && isCostumesModalOpen && <MascotCostumesModal
             isOpen={isCostumesModalOpen}
             onClose={() => setIsCostumesModalOpen(false)}
             customCostumes={customCostumes}
@@ -1884,7 +1887,7 @@ export default function App() {
       </ErrorBoundary>
 
       {/* MODAL CẬP NHẬT ẢNH BẠN KIẾN SÁNG (kien-sang-main.png) */}
-      {isMascotModalOpen && <React.Suspense fallback={modalLoadingFallback}>
+      {import.meta.env.DEV && isMascotModalOpen && <React.Suspense fallback={modalLoadingFallback}>
         <MascotModal
           isOpen={isMascotModalOpen}
           onClose={() => setIsMascotModalOpen(false)}
@@ -1896,7 +1899,7 @@ export default function App() {
       </React.Suspense>}
 
       {/* MODAL PHÒNG THU LỒNG TIẾNG CỦA BÉ */}
-      {isVoiceModalOpen && <React.Suspense fallback={modalLoadingFallback}>
+      {import.meta.env.DEV && isVoiceModalOpen && <React.Suspense fallback={modalLoadingFallback}>
         <VoiceStudioModal
           isOpen={isVoiceModalOpen}
           onClose={() => setIsVoiceModalOpen(false)}
@@ -1906,7 +1909,7 @@ export default function App() {
       </React.Suspense>}
 
       {/* MODAL XUẤT TỆP SCRATCH (.SB3) VÀ HƯỚNG DẪN */}
-      {isScratchModalOpen && <React.Suspense fallback={modalLoadingFallback}>
+      {import.meta.env.DEV && isScratchModalOpen && <React.Suspense fallback={modalLoadingFallback}>
         <ScratchModal
           isOpen={isScratchModalOpen}
           onClose={() => setIsScratchModalOpen(false)}
@@ -1921,7 +1924,7 @@ export default function App() {
       </React.Suspense>}
 
       {/* MODAL XUẤT TỆP HTML OFFLINE (ĐỒNG BỘ TRANG PHỤC & HÌNH ẢNH BẢN PREVIEW) */}
-      {isOfflineHtmlModalOpen && <React.Suspense fallback={modalLoadingFallback}>
+      {import.meta.env.DEV && isOfflineHtmlModalOpen && <React.Suspense fallback={modalLoadingFallback}>
         <OfflineHtmlModal
           onImportSettings={handleImportSettings}
           isOpen={isOfflineHtmlModalOpen}

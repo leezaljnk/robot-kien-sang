@@ -58,7 +58,7 @@ Các màn camera cần **HTTPS hoặc localhost** và quyền truy cập camera;
 
 Ứng dụng chỉ dùng tài nguyên trong project và tùy chỉnh lưu cục bộ trên trình duyệt; không cần API key hay dịch vụ lưu trữ bên ngoài. Chạy `npm run dev` để phát triển hoặc `npm run build` để tạo bản triển khai trong `dist/`. Workflow [Deploy GitHub Pages](.github/workflows/deploy-pages.yml) tự kiểm tra TypeScript, build và publish `dist/` khi push lên `main`.
 
-Tùy chỉnh tải lên trong game được lưu trong IndexedDB/localStorage của trình duyệt hiện tại, không tự chia sẻ với người khác. Dùng chức năng nhập/xuất JSON hoặc xuất HTML offline để mang tùy chỉnh sang máy khác. Ảnh, âm thanh mặc định muốn phát hành cùng game cần đặt trong `public/` rồi build và deploy lại.
+Các công cụ thay trang phục, tải ảnh, thu âm và xuất tệp chỉ hiện khi chạy máy chủ phát triển; bản production ẩn các công cụ này để giữ giao diện chơi gọn gàng. Tùy chỉnh tải lên trong game được lưu trong IndexedDB/localStorage của trình duyệt hiện tại, không tự chia sẻ với người khác. Ảnh, âm thanh mặc định muốn phát hành cùng game cần đặt trong `public/` rồi build và deploy lại.
 
 Khi chạy qua máy chủ phát triển, các công cụ tải ảnh cũng có thể ghi vào `public/images/`; hãy lưu các tệp này trong project và build lại để đưa vào bản phát hành.
 
