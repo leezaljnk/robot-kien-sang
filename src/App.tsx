@@ -1311,10 +1311,16 @@ export default function App() {
     }
 
     e.preventDefault();
-    playPickSfx();
 
     const containerRect = containerRef.current?.getBoundingClientRect();
     if (!containerRect) return;
+
+    playPickSfx();
+    const def = getItemDef(item.defId);
+    triggerSpeech(
+      `Bé đã chọn "${def?.nameVi || 'món rác'}"! Hãy bấm vào thùng rác muốn bỏ nhé!`,
+      def ? `selected_${def.id}` : 'selected_unknown'
+    );
 
     const nextDraggingItem = {
       id: item.instanceId,

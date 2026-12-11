@@ -160,6 +160,16 @@ test('command-mode trash selection plays the picked voice after pickup, not the 
   assert.doesNotMatch(handler, /selected_\$\{def\.id\}|selected_unknown/);
 });
 
+test('drag-mode selection plays the selected voice sequence', () => {
+  const app = readFileSync(new URL('../src/App.tsx', import.meta.url), 'utf8');
+  const start = app.indexOf('const handlePointerDownTrash');
+  const end = app.indexOf('// Pointer move handler', start);
+  const handler = app.slice(start, end);
+
+  assert(start >= 0 && end > start);
+  assert.match(handler, /def \? `selected_\$\{def\.id\}` : 'selected_unknown'/);
+});
+
 test('stopping speech pauses a recording, cancels TTS, and can be repeated', () => {
   const keys = ['window', 'Audio'] as const;
   const descriptors = keys.map(key => Object.getOwnPropertyDescriptor(globalThis, key));
